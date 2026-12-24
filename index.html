@@ -14,14 +14,34 @@
     <meta name="apple-mobile-web-app-title" content="Final Attack" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="Peleas anime en 3D. Un golpe puede tirarlo todo." />
-    <script type="module" crossorigin src="./assets/index-DjBrVYOT.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DvkDEK4d.css">
+    <script type="module" crossorigin src="./assets/index-B63xHWcl.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CnU6aHpN.css">
   </head>
   <body>
     <div id="app">
       <canvas id="game-canvas"></canvas>
       <canvas id="vfx-canvas"></canvas>
-      <div id="hud-root"><div class="loading">Cargando…</div></div>
+      <div id="hud-root"></div>
     </div>
+    <div id="curtain" role="status" aria-label="Cargando">
+      <div class="half"><p>FINAL <b>ATTACK</b></p><i></i></div>
+      <div class="half" aria-hidden="true"><p>FINAL <b>ATTACK</b></p><i></i></div>
+    </div>
+    <script>
+      // If the page cannot start it says so, instead of loading for ever
+      (function () {
+        var lost = function () {
+          setTimeout(function () {
+            var c = document.getElementById('curtain');
+            if (window.__choqueTotal || !c || c.className) return;
+            c.className = 'lost';
+            c.innerHTML = '<div class="half"><p>FINAL <b>ATTACK</b></p><small>No se pudo abrir el juego. Toca para intentarlo otra vez; si sigue igual, actualiza el teléfono o el navegador.</small></div>';
+            c.onclick = function () { location.reload(); };
+          }, 1500);
+        };
+        addEventListener('error', lost, true);
+        addEventListener('unhandledrejection', lost);
+      })();
+    </script>
   </body>
 </html>
