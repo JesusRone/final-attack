@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <title>Final Attack — BETA</title>
-    <meta name="claude:search" content="Juego de peleas anime en 3D para navegador, celular y computadora. Eliges entre catorce luchadores y seis mapas, y peleas contra la máquina o entrenas, con combos, poderes, remates y clima cambiante. Se juega con botones táctiles, teclado o mando Xbox. Fighting game, versus, arcade." />
+    <meta name="claude:search" content="Juego de peleas anime en 3D para navegador, celular y computadora. Eliges entre catorce luchadores y siete mapas, y peleas contra la máquina o entrenas, con combos, poderes, remates y clima cambiante. Se juega con botones táctiles, teclado o mando Xbox. Fighting game, versus, arcade." />
     <meta name="theme-color" content="#18121f" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" href="./icono-32.png" />
@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-title" content="Final Attack" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="Peleas anime en 3D. Un golpe puede tirarlo todo." />
-    <script type="module" crossorigin src="./assets/index-D9F1H8uK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CnU6aHpN.css">
+    <script type="module" crossorigin src="./assets/index-2aXgYMc5.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DBYOfe1y.css">
   </head>
   <body>
     <div id="app">
@@ -28,19 +28,53 @@
       <div class="half" aria-hidden="true"><p>FINAL <b>ATTACK</b></p><i></i></div>
     </div>
     <script>
-      // If the page cannot start it says so, instead of loading for ever
+      // If the page cannot start it tries again by itself, and in the end it says so instead of loading for ever
       (function () {
-        var lost = function () {
+        var COUNT = 'final_attack_intentos', LIGHT = 'final_attack_ligero', gone = false;
+        var curtain = function () { return document.getElementById('curtain'); };
+        try {
+          if (/[?&]ligero/.test(location.search)) localStorage.setItem(LIGHT, Date.now());
+          window.__light = Date.now() - (+localStorage.getItem(LIGHT) || 0) < 6048e5; // a week with less load on the chip
+        } catch (e) { /* private window */ }
+        var say = function (text) {
+          var c = curtain();
+          if (!c) { c = document.createElement('div'); c.id = 'curtain'; document.body.appendChild(c); }
+          c.className = 'lost';
+          c.innerHTML = '<div class="half"><p>FINAL <b>ATTACK</b></p><small></small></div>';
+          c.querySelector('small').textContent = text;
+          c.onclick = function () { try { sessionStorage.removeItem(COUNT); } catch (e) { /* */ } location.reload(); };
+        };
+        window.__reopen = function () {
+          if (gone) return;
+          gone = true;
+          var n = 9;
+          try { n = +sessionStorage.getItem(COUNT) || 0; sessionStorage.setItem(COUNT, n + 1); if (+sessionStorage.getItem(COUNT) !== n + 1) n = 9; } catch (e) { n = 9; }
+          if (n >= 1) try { localStorage.setItem(LIGHT, Date.now()); } catch (e) { /* */ }
+          if (n < 3) setTimeout(function () { location.reload(); }, 300 + n * 1200);
+          else say('No se pudo abrir el juego. Cierra otras aplicaciones y toca para intentarlo otra vez.');
+        };
+        window.__opened = function () { setTimeout(function () { if (!gone) try { sessionStorage.removeItem(COUNT); } catch (e) { /* */ } }, 6000); };
+        var old = false;
+        var lost = function (e) {
+          if (e && e.error instanceof SyntaxError) old = true;
           setTimeout(function () {
-            var c = document.getElementById('curtain');
+            var c = curtain();
             if (window.__choqueTotal || !c || c.className) return;
-            c.className = 'lost';
-            c.innerHTML = '<div class="half"><p>FINAL <b>ATTACK</b></p><small>No se pudo abrir el juego. Toca para intentarlo otra vez; si sigue igual, actualiza el teléfono o el navegador.</small></div>';
-            c.onclick = function () { location.reload(); };
-          }, 1500);
+            if (old || !window.WebGL2RenderingContext) say(/FinalAttackApp/.test(navigator.userAgent) ? 'Tu teléfono necesita una actualización: abre Play Store, busca «Android System WebView» y «Chrome», actualízalos y toca aquí.' : 'Este navegador es muy antiguo para el juego. Actualízalo y toca aquí.');
+            else window.__reopen();
+          }, 1000);
         };
         addEventListener('error', lost, true);
         addEventListener('unhandledrejection', lost);
+        setTimeout(function () {
+          var c = curtain();
+          if (window.__choqueTotal || !c || c.className) return;
+          var s = document.createElement('small');
+          s.textContent = 'Está tardando más de lo normal. Puedes esperar o tocar para intentarlo otra vez.';
+          s.style.cssText = 'position:absolute;z-index:9;left:8%;right:8%;bottom:9%;text-align:center;color:#fff;font:600 14px system-ui,sans-serif';
+          c.appendChild(s);
+          c.onclick = function () { location.reload(); };
+        }, 25000);
       })();
     </script>
   </body>
