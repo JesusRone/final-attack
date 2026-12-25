@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <title>Final Attack — BETA</title>
-    <meta name="claude:search" content="Juego de peleas anime en 3D para navegador, celular y computadora. Eliges entre catorce luchadores y siete mapas, y peleas contra la máquina o entrenas, con combos, poderes, remates y clima cambiante. Se juega con botones táctiles, teclado o mando Xbox. Fighting game, versus, arcade." />
+    <meta name="claude:search" content="Juego de peleas anime en 3D para navegador, celular y computadora. Eliges entre dieciséis luchadores y nueve mapas, y peleas contra la máquina o entrenas, con combos, poderes, remates y clima cambiante. Se juega con botones táctiles, teclado o mando Xbox. Fighting game, versus, arcade." />
     <meta name="theme-color" content="#18121f" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" href="./icono-32.png" />
@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-title" content="Final Attack" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="Peleas anime en 3D. Un golpe puede tirarlo todo." />
-    <script type="module" crossorigin src="./assets/index-2aXgYMc5.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DBYOfe1y.css">
+    <script type="module" crossorigin src="./assets/index-DkMFqbjL.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-_Uc2ItPC.css">
   </head>
   <body>
     <div id="app">
@@ -36,11 +36,26 @@
           if (/[?&]ligero/.test(location.search)) localStorage.setItem(LIGHT, Date.now());
           window.__light = Date.now() - (+localStorage.getItem(LIGHT) || 0) < 6048e5; // a week with less load on the chip
         } catch (e) { /* private window */ }
+        // What a friend can photograph and send when it does not open: the phone, its Android, its chip and what went wrong
+        var notes = [];
+        var note = function (t) { t = String(t || '').slice(0, 220); if (t && notes.indexOf(t) < 0 && notes.length < 5) notes.push(t); };
+        window.__note = note;
+        window.__at = 'inicio';
+        var facts = function () {
+          var ua = navigator.userAgent, gpu = 'sin WebGL2';
+          try {
+            var g = document.createElement('canvas').getContext('webgl2');
+            if (g) { var x = g.getExtension('WEBGL_debug_renderer_info'); gpu = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) + ' · ' + g.getParameter(g.MAX_TEXTURE_SIZE); var q = g.getExtension('WEBGL_lose_context'); if (q) q.loseContext(); }
+          } catch (e) { gpu = 'error ' + e.message; }
+          return [(ua.match(/Android [^;)]+;[^;)]+|iPhone OS [\d_]+|Windows NT [\d.]+/) || [ua.slice(0, 60)])[0], (ua.match(/(Chrome|Version)\/[\d.]+/) || ['?'])[0] + (/FinalAttackApp/.test(ua) ? ' app' : ''), gpu, 'memoria ' + (navigator.deviceMemory || '?') + ' · ' + innerWidth + 'x' + innerHeight + ' x' + devicePixelRatio + (window.__light ? ' · ligero' : ''), 'llegó a: ' + window.__at].concat(notes).join('\n');
+        };
+        window.__facts = facts;
         var say = function (text) {
           var c = curtain();
           if (!c) { c = document.createElement('div'); c.id = 'curtain'; document.body.appendChild(c); }
           c.className = 'lost';
-          c.innerHTML = '<div class="half"><p>FINAL <b>ATTACK</b></p><small></small></div>';
+          c.innerHTML = '<div class="half"><p>FINAL <b>ATTACK</b></p><small></small><pre></pre></div>';
+          c.querySelector('pre').textContent = 'Mándale una foto de esto a quien te pasó el juego:\n' + facts();
           c.querySelector('small').textContent = text;
           c.onclick = function () { try { sessionStorage.removeItem(COUNT); } catch (e) { /* */ } location.reload(); };
         };
@@ -57,6 +72,8 @@
         var old = false;
         var lost = function (e) {
           if (e && e.error instanceof SyntaxError) old = true;
+          var r = e && (e.error || e.reason);
+          note(r ? (r.message || r) + ' ' + String(r.stack || '').split('\n').slice(1, 3).join(' ').replace(/https?:\/\/[^/]+\//g, '') : e && e.target && (e.target.src || e.target.href) ? 'no llegó ' + (e.target.src || e.target.href) : e && e.message);
           setTimeout(function () {
             var c = curtain();
             if (window.__choqueTotal || !c || c.className) return;
@@ -73,6 +90,7 @@
           s.textContent = 'Está tardando más de lo normal. Puedes esperar o tocar para intentarlo otra vez.';
           s.style.cssText = 'position:absolute;z-index:9;left:8%;right:8%;bottom:9%;text-align:center;color:#fff;font:600 14px system-ui,sans-serif';
           c.appendChild(s);
+          s.appendChild(document.createElement('pre')).textContent = facts();
           c.onclick = function () { location.reload(); };
         }, 25000);
       })();
