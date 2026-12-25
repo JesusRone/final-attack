@@ -1,5 +1,5 @@
-const NAME = 'choque-85a09d3889';
-const FILES = ["./","./assets/blast-TeANOsAU.webp","./assets/bundler-ChNH_J0n.js","./assets/caras-BSK2VKna.webp","./assets/explosion-C2G6eSlN.webp","./assets/fireball-F0RNFChn.webp","./assets/flame-BIP8nSdv.webp","./assets/index-DkMFqbjL.js","./assets/index-_Uc2ItPC.css","./assets/lugares-DkANyEvT.webp","./assets/qrcode-DJw-22Yv.js","./assets/smoke-Ix6FvZyr.webp","./icono-180.png","./icono-192.png","./icono-32.png","./icono-512.png","./icono-mascara-512.png","./manifest.webmanifest"];
+const NAME = 'choque-6fdaff71b4';
+const FILES = ["./","./assets/blast-TeANOsAU.webp","./assets/bundler-ChNH_J0n.js","./assets/caras-BSK2VKna.webp","./assets/explosion-C2G6eSlN.webp","./assets/fireball-F0RNFChn.webp","./assets/flame-BIP8nSdv.webp","./assets/index-3vmI7U0F.js","./assets/index-_Uc2ItPC.css","./assets/lugares-DkANyEvT.webp","./assets/qrcode-DJw-22Yv.js","./assets/smoke-Ix6FvZyr.webp","./icono-180.png","./icono-192.png","./icono-32.png","./icono-512.png","./icono-mascara-512.png","./manifest.webmanifest"];
 // The version before this one stays: a page that was opening while the update arrived still finds its pieces
 const mine = (q) => caches.open(NAME).then((c) => c.match(q));
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
